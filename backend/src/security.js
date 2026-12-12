@@ -44,5 +44,6 @@ module.exports = function protect(app) {
 
   app.use('/api/toll',   authenticate, requireRole('supervisor', 'admin'));
   app.use('/api/patrol', authenticate, requireRole('dispatcher', 'admin'));
+    app.use('/api/admin',  authenticate, requireRole('admin'));
   // /api/health, /api/stats and /api/auth/login stay public
 };
