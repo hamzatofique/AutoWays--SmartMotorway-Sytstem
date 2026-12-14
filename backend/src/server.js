@@ -11,6 +11,7 @@ app.use('/api', require('./routes/auth'));
 app.use('/api', require('./routes/admin'));
 app.use('/api', require('./routes/motorist'));
 app.use('/api', require('./routes/toll'));
+app.use('/api', require('./routes/gate'));
 app.use('/api', require('./routes/patrol'));
 app.get('/api/health',async(req,res)=>{
     try{

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
+import GateScan from '../components/GateScan';
 
 const tone = (s) =>
   ['Open', 'Completed'].includes(s) ? 'ok'
@@ -95,6 +96,7 @@ export default function TollSupervisor() {
           </tbody>
         </table>
       </div>
+      <GateScan onDone={load} />
     </div>
   );
 }
