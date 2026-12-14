@@ -16,12 +16,13 @@ export default function App() {
   return (
     <>
       <Navbar />
-      {user && (
-        <div style={{ padding: '6px 16px', textAlign: 'right', fontSize: 14 }}>
-          {user.full_name} ({user.role}){' '}
-          <button onClick={() => { logout(); navigate('/login'); }}>Logout</button>
-        </div>
-      )}
+    {user && (
+  <div className="userbar">
+    <span><strong>{user.full_name}</strong></span>
+    <span className="role-chip">{user.role}</span>
+    <button className="secondary" onClick={() => { logout(); navigate('/login'); }}>Log out</button>
+  </div>
+)}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
