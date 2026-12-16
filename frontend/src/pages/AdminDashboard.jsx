@@ -37,7 +37,6 @@ export default function AdminDashboard() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    setError('');
     Promise.all([
       api.get('/admin/summary'),
       api.get('/admin/revenue-daily', { params: { days } }),
@@ -46,13 +45,14 @@ export default function AdminDashboard() {
       api.get('/admin/incident-response'),
       api.get('/admin/fleet-status'),
       api.get('/admin/top-offenders'),
-    ]).then(([summary, revenue, plazas, violations, incidents, fleet, offenders]) =>
+    ]).then(([summary, revenue, plazas, violations, incidents, fleet, offenders]) => {
+      setError('');
       setData({
         summary: summary.data, revenue: revenue.data, plazas: plazas.data,
         violations: violations.data, incidents: incidents.data,
         fleet: fleet.data, offenders: offenders.data,
-      })
-    ).catch((e) => setError(e.response?.data?.error || 'Could not load dashboard'));
+      });
+    }).catch((e) => setError(e.response?.data?.error || 'Could not load dashboard'));
   }, [days]);
 
   if (error) return <div className="page"><p className="error">{error}</p></div>;

@@ -11,11 +11,14 @@ export default function PatrolDispatch() {
   const [unitId, setUnitId] = useState({});   // chosen unit per incident
   const [msg, setMsg] = useState(null);       // { type, text }
 
-  const load = async () => {
-    const [u, i] = await Promise.all([api.get('/patrol/units'), api.get('/patrol/incidents')]);
-    setUnits(u.data); setIncidents(i.data);
-  };
-  useEffect(() => { load(); }, []);
+  const [tick, setTick] = useState(0);       // bump to refetch units and incidents
+  const reload = () => setTick((t) => t + 1);
+
+  useEffect(() => {
+    Promise.all([api.get('/patrol/units'), api.get('/patrol/incidents')])
+      .then(([u, i]) => { setUnits(u.data); setIncidents(i.data); })
+      .catch((e) => setMsg({ type: 'err', text: e.response?.data?.error || e.message }));
+  }, [tick]);
 
   const dispatch = async (incident_id) => {
     try {
@@ -24,13 +27,17 @@ export default function PatrolDispatch() {
     } catch (e) {
       setMsg({ type: 'err', text: e.response?.data?.error || 'Failed' });  // trigger message
     }
-    load();
+    reload();
   };
 
   const clear = async (id) => {
-    await api.patch(`/patrol/incidents/${id}/clear`);
-    setMsg({ type: 'ok', text: 'Incident cleared, units freed' });
-    load();
+    try {
+      await api.patch(`/patrol/incidents/${id}/clear`);
+      setMsg({ type: 'ok', text: 'Incident cleared, units freed' });
+    } catch (e) {
+      setMsg({ type: 'err', text: e.response?.data?.error || 'Could not clear incident' });
+    }
+    reload();
   };
 
   return (

@@ -18,9 +18,10 @@ export default function GateScan({ onDone }) {
   const [result, setResult] = useState(null); // { ok, text, details }
 
   const load = () => {
-    api.get('/toll/scan/tags').then((r) => setTags(r.data));
-    api.get('/toll/scan/lanes').then((r) => setLanes(r.data));
-    api.get('/toll/scan/open-trips').then((r) => setOpenTrips(r.data));
+    const fail = (e) => setResult({ ok: false, text: e.response?.data?.error || e.message });
+    api.get('/toll/scan/tags').then((r) => setTags(r.data)).catch(fail);
+    api.get('/toll/scan/lanes').then((r) => setLanes(r.data)).catch(fail);
+    api.get('/toll/scan/open-trips').then((r) => setOpenTrips(r.data)).catch(fail);
   };
   useEffect(() => { load(); }, []);
 

@@ -10,6 +10,8 @@ export default function TollSupervisor() {
   const [lanes, setLanes] = useState([]);
   const [trips, setTrips] = useState([]);
   const [msg, setMsg] = useState('');
+  const [tick, setTick] = useState(0);        // bump to refetch lanes and trips
+  const reload = () => setTick((t) => t + 1);
 
   useEffect(() => {
     api.get('/toll/plazas').then(r => {
@@ -18,18 +20,20 @@ export default function TollSupervisor() {
     }).catch(e => setMsg(e.message));
   }, []);
 
-  const load = () => {
+  useEffect(() => {
     if (!plazaId) return;
-    api.get(`/toll/plazas/${plazaId}/lanes`).then(r => setLanes(r.data));
-    api.get(`/toll/plazas/${plazaId}/trips`).then(r => setTrips(r.data));
-  };
-  useEffect(() => { load(); }, [plazaId]);
+    Promise.all([
+      api.get(`/toll/plazas/${plazaId}/lanes`),
+      api.get(`/toll/plazas/${plazaId}/trips`),
+    ]).then(([l, t]) => { setLanes(l.data); setTrips(t.data); })
+      .catch(e => setMsg(e.response?.data?.error || e.message));
+  }, [plazaId, tick]);
 
   const setBarrier = async (laneId, status) => {
     try {
       await api.patch(`/toll/lanes/${laneId}/barrier`, { barrier_status: status });
       setMsg('');
-      load();
+      reload();
     } catch (e) { setMsg(e.response?.data?.error || e.message); }
   };
 
@@ -49,7 +53,7 @@ export default function TollSupervisor() {
         </select>
         {plaza && <span>Booths: {plaza.total_booths} | Phone: {plaza.supervisor_phone}</span>}
       </div>
-      {msg && <p className="error">{msg}</p>}
+      {msg && <p className="msg-error">{msg}</p>}
 
       <div className="section">
         <h2>Lanes</h2>
@@ -92,7 +96,7 @@ export default function TollSupervisor() {
           </tbody>
         </table>
       </div>
-      <GateScan onDone={load} />
+      <GateScan onDone={reload} />
     </div>
   );
 }

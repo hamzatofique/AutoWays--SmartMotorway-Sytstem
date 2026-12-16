@@ -1,16 +1,48 @@
-# React + Vite
+# AutoWays frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + Vite web app for the AutoWays smart motorway system. It talks to the Express backend in `../backend` through a REST API and has four role-based portals:
 
-Currently, two official plugins are available:
+| Role | Route | What it does |
+| --- | --- | --- |
+| Motorist | `/motorist` | M-Tag wallet top-up, trips, pay e-challans |
+| Toll Supervisor | `/toll` | Lane barriers, plaza trips, gate scan simulator |
+| Patrol Dispatcher | `/patrol` | Fleet status, dispatch units to incidents, clear incidents |
+| Admin | `/admin` | KPIs and Chart.js dashboards (revenue, traffic, violations, response times) |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+`/` (Home) shows public motorway statistics and `/login` signs users in with a JWT.
 
-## React Compiler
+## Run locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Start the backend first (see the root README). By default it listens on port 5000.
+2. Create your environment file:
+   ```
+   cp .env.example .env
+   ```
+   `VITE_API_URL` must point at the backend API, for example `http://localhost:5000/api`.
+3. Install and start:
+   ```
+   npm install
+   npm run dev
+   ```
+   Open the URL Vite prints (usually http://localhost:5173).
 
-## Expanding the Oxlint configuration
+## Scripts
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the dev server with hot reload |
+| `npm run build` | Production build into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Run oxlint |
+
+## Structure
+
+```
+src/
+├── api.js              axios instance (adds the JWT, redirects to /login on 401)
+├── context/            AuthProvider + useAuth hook
+├── components/         Navbar, ProtectedRoute, Badge, StatCard, GateScan
+├── pages/              Home, Login, MotoristPortal, TollSupervisor, PatrolDispatch, AdminDashboard
+├── utils/format.js     fmt (date/time) and rs (rupee amounts)
+└── theme.css           the app's single stylesheet
+```
