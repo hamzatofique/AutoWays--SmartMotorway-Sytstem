@@ -1,13 +1,8 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
 import { useAuth } from '../context/AuthContext';
-
-const tone = (s) =>
-  ['Active', 'Completed', 'Paid', 'Valid'].includes(s) ? 'ok'
-  : ['Violation', 'Blocked', 'Suspended', 'Unpaid'].includes(s) ? 'bad' : 'warn';
-const Badge = ({ s }) => <span className={'badge ' + tone(s)}>{s}</span>;
-const fmt = (d) => (d ? new Date(d).toLocaleString() : '-');
-const rs = (n) => 'Rs ' + Number(n || 0).toLocaleString();
+import Badge from '../components/Badge';
+import { fmt, rs } from '../utils/format';
 
 export default function MotoristPortal() {
   const { user } = useAuth();

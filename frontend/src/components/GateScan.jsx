@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
-
-const rs = (n) => 'Rs ' + Number(n || 0).toLocaleString();
-const fmt = (d) => (d ? new Date(d).toLocaleString() : '-');
+import { fmt, rs } from '../utils/format';
 
 export default function GateScan({ onDone }) {
   const [tags, setTags] = useState([]);

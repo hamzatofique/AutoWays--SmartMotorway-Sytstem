@@ -1,12 +1,8 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
 import GateScan from '../components/GateScan';
-
-const tone = (s) =>
-  ['Open', 'Completed'].includes(s) ? 'ok'
-  : ['Fault', 'Violation'].includes(s) ? 'bad' : 'warn';
-const Badge = ({ s }) => <span className={'badge ' + tone(s)}>{s}</span>;
-const fmt = (d) => (d ? new Date(d).toLocaleString() : '-');
+import Badge from '../components/Badge';
+import { fmt } from '../utils/format';
 
 export default function TollSupervisor() {
   const [plazas, setPlazas] = useState([]);
