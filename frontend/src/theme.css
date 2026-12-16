@@ -1,4 +1,4 @@
-/* AutoWays theme. Import AFTER index.css in main.jsx so these rules win. */
+/* AutoWays theme: the single stylesheet for the app (imported in main.jsx). */
 :root {
   --navy: #0f1b2d;
   --navy-2: #1c2f4d;
@@ -17,7 +17,7 @@
   color-scheme: light;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body, #root { min-height: 100%; }
 body {
@@ -69,6 +69,18 @@ nav .brand, nav strong:first-child { color: var(--amber); font-weight: 700; lett
 .kpi { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
 .kpi .label { color: var(--muted); font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; }
 .kpi .value { color: var(--navy); font-size: 1.9rem; font-weight: 700; }
+
+/* stat cards on the home page */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+.card .num { font-size: 30px; font-weight: 700; color: var(--teal); }
+.card .label { color: var(--muted); margin-top: 4px; }
+
+/* side-by-side blocks (dashboard KPIs and charts) */
+.row { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 20px; }
+.row > .section { flex: 1 1 420px; min-width: 0; margin: 0; }
+.row.kpis { gap: 12px; }
+.row.kpis > .kpi { flex: 1 1 160px; }
+.section > select { margin-bottom: 12px; }
 
 /* forms */
 input, select, textarea {

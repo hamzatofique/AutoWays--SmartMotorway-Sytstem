@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
-
-const rs = (n) => 'Rs ' + Number(n || 0).toLocaleString();
-const fmt = (d) => (d ? new Date(d).toLocaleString() : '-');
+import { fmt, rs } from '../utils/format';
 
 export default function GateScan({ onDone }) {
   const [tags, setTags] = useState([]);
@@ -20,9 +18,10 @@ export default function GateScan({ onDone }) {
   const [result, setResult] = useState(null); // { ok, text, details }
 
   const load = () => {
-    api.get('/toll/scan/tags').then((r) => setTags(r.data));
-    api.get('/toll/scan/lanes').then((r) => setLanes(r.data));
-    api.get('/toll/scan/open-trips').then((r) => setOpenTrips(r.data));
+    const fail = (e) => setResult({ ok: false, text: e.response?.data?.error || e.message });
+    api.get('/toll/scan/tags').then((r) => setTags(r.data)).catch(fail);
+    api.get('/toll/scan/lanes').then((r) => setLanes(r.data)).catch(fail);
+    api.get('/toll/scan/open-trips').then((r) => setOpenTrips(r.data)).catch(fail);
   };
   useEffect(() => { load(); }, []);
 

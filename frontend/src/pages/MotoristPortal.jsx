@@ -1,13 +1,8 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
-import { useAuth } from '../context/AuthContext';
-
-const tone = (s) =>
-  ['Active', 'Completed', 'Paid', 'Valid'].includes(s) ? 'ok'
-  : ['Violation', 'Blocked', 'Suspended', 'Unpaid'].includes(s) ? 'bad' : 'warn';
-const Badge = ({ s }) => <span className={'badge ' + tone(s)}>{s}</span>;
-const fmt = (d) => (d ? new Date(d).toLocaleString() : '-');
-const rs = (n) => 'Rs ' + Number(n || 0).toLocaleString();
+import { useAuth } from '../context/useAuth';
+import Badge from '../components/Badge';
+import { fmt, rs } from '../utils/format';
 
 export default function MotoristPortal() {
   const { user } = useAuth();
@@ -18,6 +13,8 @@ export default function MotoristPortal() {
   const [data, setData] = useState(null);
   const [amounts, setAmounts] = useState({});            // top-up amount per M-Tag
   const [msg, setMsg] = useState(null);                  // { type, text }
+  const [tick, setTick] = useState(0);                   // bump to refetch the summary
+  const reload = () => setTick((t) => t + 1);
 
   // admin picks any motorist; a motorist only ever sees their own account
   useEffect(() => {
@@ -28,20 +25,19 @@ export default function MotoristPortal() {
     }).catch((e) => setMsg({ type: 'err', text: e.response?.data?.error || e.message }));
   }, [isAdmin]);
 
-  const load = () => {
+  useEffect(() => {
     if (!motoristId) return;
     api.get(`/motorists/${motoristId}/summary`)
       .then((r) => setData(r.data))
       .catch((e) => setMsg({ type: 'err', text: e.response?.data?.error || e.message }));
-  };
-  useEffect(() => { load(); }, [motoristId]);
+  }, [motoristId, tick]);
 
   const topUp = async (mtagId) => {
     try {
       const r = await api.post(`/mtag/${mtagId}/topup`, { amount: Number(amounts[mtagId]) });
       setMsg({ type: 'ok', text: `Top-up successful. New balance: ${rs(r.data.wallet_balance)}` });
       setAmounts({ ...amounts, [mtagId]: '' });
-      load();
+      reload();
     } catch (e) { setMsg({ type: 'err', text: e.response?.data?.error || e.message }); }
   };
 
@@ -49,11 +45,18 @@ export default function MotoristPortal() {
     try {
       await api.post(`/challans/${challanId}/pay`);
       setMsg({ type: 'ok', text: `Challan #${challanId} paid` });
-      load();
+      reload();
     } catch (e) { setMsg({ type: 'err', text: e.response?.data?.error || e.message }); }
   };
 
-  if (!data) return <div className="page"><h1>Motorist Portal</h1>{msg && <p className="error">{msg.text}</p>}</div>;
+  if (!data) {
+    return (
+      <div className="page">
+        <h1>Motorist Portal</h1>
+        {msg ? <p className="msg-error">{msg.text}</p> : <p className="muted">Loading your account...</p>}
+      </div>
+    );
+  }
   const { profile: p, vehicles, trips, challans } = data;
 
   return (
@@ -73,8 +76,7 @@ export default function MotoristPortal() {
         </div>
       )}
 
-      {msg && <p className={msg.type === 'ok' ? '' : 'error'}
-                 style={msg.type === 'ok' ? { color: 'green' } : undefined}>{msg.text}</p>}
+      {msg && <p className={msg.type === 'ok' ? 'msg-ok' : 'msg-error'}>{msg.text}</p>}
 
       <div className="section">
         <h2>{p.first_name} {p.last_name}</h2>
