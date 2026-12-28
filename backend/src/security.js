@@ -14,10 +14,28 @@ const ownBy = (sql) => async (req, res, next) => {
   try {
     const r = await pool.query(sql, [req.params.id, req.user.motorist_id]);
     r.rows.length ? next() : res.status(403).json({ error: 'This record is not yours' });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { console.error(e); res.status(500).json({ error: 'Server error' }); }
 };
 
 module.exports = function protect(app) {
+  // fail at start-up with a clear message, instead of at the first login
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 16) {
+    throw new Error('JWT_SECRET is missing or too short (use 16+ random characters) in backend/.env');
+  }
+  // basic security headers + hide that this is Express
+  app.disable('x-powered-by');
+  app.use((req, res, next) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'no-referrer',
+      'Cache-Control': 'no-store',
+    });
+    if (req.headers['x-forwarded-proto'] === 'https') {
+      res.set('Strict-Transport-Security', 'max-age=15552000');
+    }
+    next();
+  });
   const motorist = [authenticate, requireRole('motorist', 'admin')];
 
   // motorist list: a motorist only ever sees their own row
@@ -27,7 +45,7 @@ module.exports = function protect(app) {
       const r = await pool.query(
         'SELECT * FROM Motorist WHERE motorist_id = $1', [req.user.motorist_id]);
       res.json(r.rows);
-    } catch (e) { res.status(500).json({ error: e.message }); }
+    } catch (e) { console.error(e); res.status(500).json({ error: 'Server error' }); }
   });
   app.use('/api/motorists', ...motorist);
   app.use('/api/motorists/:id', ownMotorist);
@@ -44,6 +62,6 @@ module.exports = function protect(app) {
 
   app.use('/api/toll',   authenticate, requireRole('supervisor', 'admin'));
   app.use('/api/patrol', authenticate, requireRole('dispatcher', 'admin'));
-    app.use('/api/admin',  authenticate, requireRole('admin'));
+  app.use('/api/admin',  authenticate, requireRole('admin'));
   // /api/health, /api/stats and /api/auth/login stay public
 };
